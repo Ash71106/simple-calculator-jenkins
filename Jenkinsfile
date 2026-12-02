@@ -7,6 +7,16 @@ pipeline {
     }
 
     stages {
+        stage('Notify Pipeline Start') {
+            steps {
+                slackSend(
+                    channel: '#experiment-number-10',
+                    color: '#439FE0',
+                    message: "🚀 *STARTED*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} (<${env.BUILD_URL}|Open Build>)"
+                )
+            }
+        }
+
         stage('SCM Synchronization') {
             steps {
                 echo '📥 Pulling latest code changes from Git repository...'
@@ -36,9 +46,20 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                echo '🔎 Starting SonarQube analysis...'
-                withSonarQubeEnv('SonarQube-Local') {
-                    sh 'mvn sonar:sonar'
+                echo '🔎 Checking SonarQube server...'
+                script {
+                    def sonarUp = sh(
+                        script: 'curl -sf http://localhost:9000/api/system/status | grep -q \'"status":"UP"\'',
+                        returnStatus: true
+                    ) == 0
+                    if (sonarUp) {
+                        echo '🔎 Starting SonarQube analysis...'
+                        withSonarQubeEnv('SonarQube-Local') {
+                            sh 'mvn sonar:sonar'
+                        }
+                    } else {
+                        echo '⚠️ SonarQube is not running on localhost:9000; skipping SonarQube analysis.'
+                    }
                 }
             }
         }
@@ -47,9 +68,33 @@ pipeline {
     post {
         success {
             echo '✅ CI Pipeline completed flawlessly! Code stability confirmed.'
+            slackSend(
+                channel: '#experiment-number-10',
+                color: 'good',
+                message: "✅ *SUCCESS*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} passed (<${env.BUILD_URL}|Open Build>)"
+            )
         }
         failure {
             echo '❌ CI Pipeline broken. Check console logs for build failures or breaking test regressions.'
+            slackSend(
+                channel: '#experiment-number-10',
+                color: 'danger',
+                message: "❌ *FAILURE*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} failed (<${env.BUILD_URL}console|Console Output>)"
+            )
+        }
+        unstable {
+            slackSend(
+                channel: '#experiment-number-10',
+                color: 'warning',
+                message: "⚠️ *UNSTABLE*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} has test/quality issues (<${env.BUILD_URL}|Open Build>)"
+            )
+        }
+        aborted {
+            slackSend(
+                channel: '#experiment-number-10',
+                color: '#808080',
+                message: "⏹️ *ABORTED*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} was aborted (<${env.BUILD_URL}|Open Build>)"
+            )
         }
     }
 }
