@@ -12,7 +12,7 @@ pipeline {
                 slackSend(
                     channel: '#experiment-number-10',
                     color: '#439FE0',
-                    message: "🚀 *STARTED*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} (<${env.BUILD_URL}|Open Build>)"
+                    message: "*STARTED*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} (<${env.BUILD_URL}|Open Build>)"
                 )
             }
         }
@@ -67,26 +67,26 @@ pipeline {
 
     post {
         success {
-            echo '✅ CI Pipeline completed flawlessly! Code stability confirmed.'
+            echo 'CI Pipeline completed flawlessly! Code stability confirmed.'
             slackSend(
                 channel: '#experiment-number-10',
                 color: 'good',
-                message: "✅ *SUCCESS*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} passed (<${env.BUILD_URL}|Open Build>)"
+                message: "*SUCCESS*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} passed (<${env.BUILD_URL}|Open Build>)"
             )
         }
         failure {
-            echo '❌ CI Pipeline broken. Check console logs for build failures or breaking test regressions.'
+            echo 'CI Pipeline broken. Check console logs for build failures or breaking test regressions.'
             slackSend(
                 channel: '#experiment-number-10',
                 color: 'danger',
-                message: "❌ *FAILURE*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} failed (<${env.BUILD_URL}console|Console Output>)"
+                message: "*FAILURE*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} failed (<${env.BUILD_URL}console|Console Output>)"
             )
         }
         unstable {
             slackSend(
                 channel: '#experiment-number-10',
                 color: 'warning',
-                message: "⚠️ *UNSTABLE*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} has test/quality issues (<${env.BUILD_URL}|Open Build>)"
+                message: "*UNSTABLE*: `${env.JOB_NAME}` build #${env.BUILD_NUMBER} has test/quality issues (<${env.BUILD_URL}|Open Build>)"
             )
         }
         aborted {
