@@ -67,8 +67,11 @@ pipeline {
         stage('Docker Image Build') {
             steps {
                 echo 'Building Docker Image...'
-                sh 'docker build -t simple-calculator:${BUILD_NUMBER} .'
-                sh 'docker tag simple-calculator:${BUILD_NUMBER} simple-calculator:latest'
+                sh '''
+                    export PATH="$PATH:/Applications/Docker.app/Contents/Resources/bin:/usr/local/bin:$HOME/.docker/bin:/opt/homebrew/bin"
+                    docker build -t simple-calculator:${BUILD_NUMBER} .
+                    docker tag simple-calculator:${BUILD_NUMBER} simple-calculator:latest
+                '''
             }
         }
     }
