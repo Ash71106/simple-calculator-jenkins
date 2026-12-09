@@ -63,6 +63,14 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Image Build') {
+            steps {
+                echo 'Building Docker Image...'
+                sh 'docker build -t simple-calculator:${BUILD_NUMBER} .'
+                sh 'docker tag simple-calculator:${BUILD_NUMBER} simple-calculator:latest'
+            }
+        }
     }
 
     post {
